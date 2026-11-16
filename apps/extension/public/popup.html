@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GopherSync Import</title>
+    <link href="popup.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <span class="mark">G</span>
+      <div>
+        <h1>GopherSync</h1>
+        <p>Bring your classes. Find your time.</p>
+      </div>
+    </header>
+    <div class="warning">
+      <strong>Preview adapter · visible week only</strong>
+      <p>
+        Uses historical MyU structures. Current signed-in HTML has not been
+        verified. No full-semester recurrence is inferred.
+      </p>
+    </div>
+    <button id="extract">Read visible MyU meetings</button
+    ><button id="fixture" class="secondary">Try synthetic fixture</button>
+    <p id="status" role="status">
+      Only click Read on your MyU class schedule page.
+    </p>
+    <ul id="preview" aria-label="Extracted meetings"></ul>
+    <button id="send" disabled>Approve preview & open GopherSync →</button>
+    <footer>
+      No passwords, cookies, or auth tokens are collected. Sign-in and saving
+      happen on the website.<a id="web-link" target="_blank" rel="noopener"
+        >Open my calendar ↗</a
+      >
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

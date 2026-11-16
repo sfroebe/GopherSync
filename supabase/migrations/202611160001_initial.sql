@@ -125,7 +125,7 @@ language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); sid uuid; cid uuid; c jsonb; m jsonb; sd date; ed date; ms date; me date;
 begin
  if actor is null then raise exception 'Authentication required' using errcode='42501'; end if;
- if octet_length(payload::text)>1048576 or jsonb_typeof(payload)<>'object' or (payload->>'version')::int<>1 then raise exception 'Invalid import'; end if;
+ if octet_length(payload::text)>1048576 or jsonb_typeof(payload)<>'object' or (payload->>'version')::int is distinct from 1 then raise exception 'Invalid import'; end if;
  if jsonb_typeof(payload->'courses') is distinct from 'array' then raise exception 'Courses must be an array'; end if;
  if jsonb_array_length(payload->'courses') not between 1 and 80 then raise exception 'Expected 1–80 courses'; end if;
  if not exists(select 1 from pg_timezone_names where name=payload->>'timezone') then raise exception 'Invalid timezone'; end if;

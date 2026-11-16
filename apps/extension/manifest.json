@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "GopherSync · Schedule Import",
+  "description": "Preview observed MyU class meetings and securely hand them to GopherSync. Current MyU compatibility requires verification.",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Import to GopherSync"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}
