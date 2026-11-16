@@ -1,10 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": [
-      "node",
-      "chrome"
-    ]
+    "types": ["node", "chrome"]
   },
   "include": [
     "playwright.config.ts",

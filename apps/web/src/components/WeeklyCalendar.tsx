@@ -132,7 +132,8 @@ export function WeeklyCalendar({
             ? "#e1f0e9"
             : `rgba(122,0,25,${0.1 + (0.65 * s.busyCount) / Math.max(selected.length, 1)})`,
         contrastColor: s.busyCount > selected.length / 2 ? "#fff" : "#64303a",
-        className: s.busyCount === 0 ? "availability-free" : "availability-busy",
+        className:
+          s.busyCount === 0 ? "availability-free" : "availability-busy",
         extendedProps: { aggregate: true },
       }));
     const backgrounds: EventInput[] = segments
@@ -231,7 +232,11 @@ export function WeeklyCalendar({
             slotLaneClass="gs-slot"
             slotHeaderClass="gs-time-label"
             dayHeaderClass="gs-day-header"
-            eventClass={info => info.event.extendedProps.aggregate ? 'gs-aggregate' : 'gs-course-card'}
+            eventClass={(info) =>
+              info.event.extendedProps.aggregate
+                ? "gs-aggregate"
+                : "gs-course-card"
+            }
             backgroundEventClass="gs-overlap"
             backgroundEventContent={() => null}
             plugins={[theme, timeGrid]}

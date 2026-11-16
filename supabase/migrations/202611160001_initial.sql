@@ -133,7 +133,7 @@ begin
  -- Serialize imports for this account, preventing races between replacement and first insert.
  perform 1 from public.profiles where id=actor for update;
  select id into sid from public.schedules where owner_id=actor and semester=payload->>'semester' for update;
- if sid is not null and not replace_existing then raise exception 'Semester already exists; confirm replacement'; end if;
+ if sid is not null and replace_existing is not true then raise exception 'Semester already exists; confirm replacement'; end if;
  if sid is null and (select count(*) from public.schedules where owner_id=actor)>=20 then raise exception 'Maximum 20 semesters'; end if;
  insert into public.schedules(owner_id,title,semester,start_date,end_date,timezone)
  values(actor,payload->>'title',payload->>'semester',sd,ed,payload->>'timezone')

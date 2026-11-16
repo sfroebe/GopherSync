@@ -43,7 +43,8 @@ it("parses weekly ICS with timezone and exception dates", () => {
 });
 it("unfolds ICS content and handles UTC dates", () => {
   const parsed = parseIcs(
-    ics().replace(/RRULE:[^\n]*\n/, "").replace(/RRULE:[^\n]*\n/, "")
+    ics()
+      .replace(/RRULE:[^\n]*\n/, "")
       .replace(
         "DTSTART;TZID=America/Chicago:20260902T090000",
         "DTSTART:20260902T140000Z",
@@ -76,11 +77,32 @@ it("only the recipient can respond to a friend request", () => {
   expect(canRespondToRequest("b", "b")).toBe(true);
 });
 
-it('rejects UTC-fixed recurrence across DST instead of shifting classes',()=>{
- const utc=ics().replace('DTSTART;TZID=America/Chicago:20260902T090000','DTSTART:20260902T140000Z').replace('DTEND;TZID=America/Chicago:20260902T101500','DTEND:20260902T151500Z');
- expect(()=>parseIcs(utc,meta)).toThrow('DST');
+it("rejects UTC-fixed recurrence across DST instead of shifting classes", () => {
+  const utc = ics()
+    .replace(
+      "DTSTART;TZID=America/Chicago:20260902T090000",
+      "DTSTART:20260902T140000Z",
+    )
+    .replace(
+      "DTEND;TZID=America/Chicago:20260902T101500",
+      "DTEND:20260902T151500Z",
+    );
+  expect(() => parseIcs(utc, meta)).toThrow("DST");
 });
-it('rejects mismatched exclusions and recurrence weekdays',()=>{
- expect(()=>parseIcs(ics('EXDATE;TZID=America/Chicago:20261118T100000'),meta)).toThrow('EXDATE');
- expect(()=>parseIcs(ics().replace('BYDAY=MO,WE','BYDAY=TU,TH'),meta)).toThrow('DTSTART');
+it("rejects mismatched exclusions and recurrence weekdays", () => {
+  expect(() =>
+    parseIcs(ics("EXDATE;TZID=America/Chicago:20261118T100000"), meta),
+  ).toThrow("EXDATE");
+  expect(() =>
+    parseIcs(ics().replace("BYDAY=MO,WE", "BYDAY=TU,TH"), meta),
+  ).toThrow("DTSTART");
+});
+
+it("validates semester metadata before recurrence work", () => {
+  expect(() => parseIcs(ics(), { ...meta, endDate: "2099-01-01" })).toThrow(
+    "one year",
+  );
+  expect(() => parseCsv(csv, { ...meta, timezone: "Mars/Olympus" })).toThrow(
+    "timezone",
+  );
 });

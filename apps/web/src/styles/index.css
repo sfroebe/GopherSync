@@ -777,13 +777,6 @@ main#main-content {
   font-size: 10px;
 }
 
-
-
-
-
-
-
-
 .course-event {
   overflow: hidden;
   display: flex;
@@ -2046,13 +2039,69 @@ td small {
 }
 
 /* Stable FullCalendar v7 render-hook classes, independent of its internal generated class names. */
-.calendar-scroll .gs-calendar { font-family:var(--font-sans); font-size:10px; min-width:540px; }
-.gs-calendar .gs-slot { height:30px; border-color:#efeff3; }
-.gs-calendar .gs-time-label { font-size:9px; color:#9c99a5; }
-.gs-calendar .gs-day-header { font-size:11px; color:#797481; padding-block:10px; }
-.gs-calendar .gs-course-card { background:color-mix(in srgb,var(--fc-event-color) 12%,white); color:var(--fc-event-color); border:0; border-left:3px solid var(--fc-event-color); border-radius:4px; box-shadow:none; padding:5px 6px; text-align:left; }
-.gs-calendar .gs-course-card:focus-visible { outline:2px solid var(--maroon); outline-offset:2px; }
-.gs-calendar .gs-aggregate { background:var(--fc-event-color); color:var(--fc-event-contrast-color); border:0; border-radius:3px; padding:5px; text-align:left; }
-.gs-calendar .availability-free { border-left:3px solid #629779; color:#426d56; }
-.gs-calendar .gs-overlap { background:var(--fc-event-color); opacity:1; }
-@media(max-width:700px) { .calendar-scroll .gs-calendar { min-width:540px; } }
+.calendar-scroll .gs-calendar {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  min-width: 540px;
+}
+.gs-calendar .gs-slot {
+  height: 30px;
+  border-color: #efeff3;
+}
+.gs-calendar .gs-time-label {
+  font-size: 9px;
+  color: #9c99a5;
+}
+.gs-calendar .gs-day-header {
+  font-size: 11px;
+  color: #797481;
+  padding-block: 10px;
+}
+.gs-calendar .gs-course-card {
+  background: color-mix(in srgb, var(--fc-event-color) 12%, white);
+  color: var(--fc-event-color);
+  border: 0;
+  border-left: 3px solid var(--fc-event-color);
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 5px 6px;
+  text-align: left;
+}
+.gs-calendar .gs-course-card:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+.gs-calendar .gs-aggregate {
+  background: var(--fc-event-color);
+  color: var(--fc-event-contrast-color);
+  border: 0;
+  border-radius: 3px;
+  padding: 5px;
+  text-align: left;
+}
+.gs-calendar .availability-free {
+  border-left: 3px solid #629779;
+  color: #426d56;
+}
+.gs-calendar .gs-overlap {
+  background: var(--fc-event-color);
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  .calendar-scroll .gs-calendar {
+    min-width: 540px;
+  }
+}
+.handoff-notice {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 30px));
+  z-index: 100;
+  box-shadow: 0 8px 30px #34233418;
+  border-radius: 10px;
+}
+.handoff-notice .notice {
+  margin-bottom: 0;
+}

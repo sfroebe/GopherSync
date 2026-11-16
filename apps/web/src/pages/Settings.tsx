@@ -17,7 +17,8 @@ export default function Settings() {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [remove, setRemove] = useState<StoredSchedule | null>(null);
-  const savedName = profile?.display_name, savedUsername = profile?.username;
+  const savedName = profile?.display_name,
+    savedUsername = profile?.username;
   useEffect(() => {
     if (savedName && savedUsername) {
       setName(savedName);

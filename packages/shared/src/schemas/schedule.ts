@@ -37,9 +37,8 @@ export const courseSchema = z.object({
   section: z.string().trim().max(40).default(""),
   meetings: z.array(meetingSchema).min(1).max(50),
 });
-export const scheduleSchema = z
+export const importMetadataSchema = z
   .object({
-    version: z.literal(1).default(1),
     title: z.string().trim().min(1).max(100),
     semester: z.string().trim().min(1).max(60),
     startDate: dateSchema,
@@ -55,7 +54,6 @@ export const scheduleSchema = z
           return false;
         }
       }, "Unknown IANA timezone"),
-    courses: z.array(courseSchema).min(1).max(80),
   })
   .superRefine((s, ctx) => {
     if (
@@ -67,6 +65,13 @@ export const scheduleSchema = z
         message: "Semester must span at most one year, with end after start",
         path: ["endDate"],
       });
+  });
+export const scheduleSchema = importMetadataSchema
+  .safeExtend({
+    version: z.literal(1).default(1),
+    courses: z.array(courseSchema).min(1).max(80),
+  })
+  .superRefine((s, ctx) => {
     s.courses.forEach((c, i) =>
       c.meetings.forEach((m, j) => {
         if (m.startDate < s.startDate || m.endDate > s.endDate)

@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import { DateTime } from "luxon";
 import {
   normalizeSchedule,
+  importMetadataSchema,
   type Course,
   type ImportMetadata,
   type ScheduleImport,
@@ -23,9 +24,10 @@ function checkSize(text: string) {
 }
 export function parseCsv(
   text: string,
-  metadata: ImportMetadata,
+  inputMetadata: ImportMetadata,
 ): ScheduleImport {
   checkSize(text);
+  const metadata = importMetadataSchema.parse(inputMetadata);
   const { data, errors, meta } = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: "greedy",
@@ -113,9 +115,10 @@ const unescapeIcs = (v: string) =>
 /** Deliberately bounded subset. Unsupported recurrence fails visibly instead of silently losing classes. */
 export function parseIcs(
   text: string,
-  metadata: ImportMetadata,
+  inputMetadata: ImportMetadata,
 ): ScheduleImport {
   checkSize(text);
+  const metadata = importMetadataSchema.parse(inputMetadata);
   if (!text.includes("BEGIN:VCALENDAR") || !text.includes("END:VCALENDAR"))
     throw new Error("Expected an iCalendar (.ics) file.");
   const lines = text
@@ -161,7 +164,9 @@ export function parseIcs(
     const start = sourceStart.setZone(metadata.timezone),
       end = icsDate(endProp, metadata.timezone).setZone(metadata.timezone);
     if (start.second || end.second)
-      throw new Error('Class times must use whole minutes. Convert this event to CSV.');
+      throw new Error(
+        "Class times must use whole minutes. Convert this event to CSV.",
+      );
     if (end <= start || end.toISODate() !== start.toISODate())
       throw new Error(
         "Meetings must end after they start on the same local date.",
@@ -193,7 +198,9 @@ export function parseIcs(
         });
       }
       if (!days.includes(start.weekday % 7))
-        throw new Error('DTSTART must match a BYDAY weekday. Correct the event or use CSV.');
+        throw new Error(
+          "DTSTART must match a BYDAY weekday. Correct the event or use CSV.",
+        );
       endDate = metadata.endDate;
       if (r.UNTIL) {
         const until =
@@ -229,18 +236,32 @@ export function parseIcs(
       // A UTC-fixed series cannot be represented as a single local wall-time pattern
       // when relative offsets change. Reject rather than shift classes after DST.
       const offsetDifference = start.offset - sourceStart.offset;
-      for (let day = start; day.toISODate()! <= endDate; day = day.plus({ days: 1 })) {
-        if (day.offset - day.setZone(sourceStart.zoneName!).offset !== offsetDifference)
-          throw new Error('Recurring source timezone changes relative to the schedule timezone across DST. Use the original timezone or split the pattern in CSV.');
+      for (
+        let day = start;
+        day.toISODate()! <= endDate;
+        day = day.plus({ days: 1 })
+      ) {
+        if (
+          day.offset - day.setZone(sourceStart.zoneName!).offset !==
+          offsetDifference
+        )
+          throw new Error(
+            "Recurring source timezone changes relative to the schedule timezone across DST. Use the original timezone or split the pattern in CSV.",
+          );
       }
     }
     const exceptions = props
       .filter((p) => p.name === "EXDATE")
       .flatMap((p) =>
         p.value.split(",").map((v) => {
-          const excluded = icsDate({ ...p, value: v }, metadata.timezone).setZone(metadata.timezone);
-          if (excluded.toFormat('HH:mm:ss') !== start.toFormat('HH:mm:ss'))
-            throw new Error('EXDATE must match the meeting start time. Correct the event or use CSV.');
+          const excluded = icsDate(
+            { ...p, value: v },
+            metadata.timezone,
+          ).setZone(metadata.timezone);
+          if (excluded.toFormat("HH:mm:ss") !== start.toFormat("HH:mm:ss"))
+            throw new Error(
+              "EXDATE must match the meeting start time. Correct the event or use CSV.",
+            );
           return excluded.toISODate()!;
         }),
       );
