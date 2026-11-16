@@ -1,0 +1,1 @@
+-- Intentionally empty. Demo data is browser-local and is never seeded into real accounts.

@@ -1,0 +1,1 @@
+{"name":"@gophersync/extension","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"node build.mjs --watch","build":"node build.mjs"},"dependencies":{"@gophersync/shared":"*"}}
