@@ -17,7 +17,7 @@ The initial application is implemented and runs locally without credentials thro
 
 ## Start locally
 
-Install **Node.js 24 LTS**, open the repository in VS Code, then:
+Install **Node.js 24.15.0 or newer in the 24.x LTS line** (the version in `.nvmrc`), open the repository in VS Code, then:
 
 ```sh
 npm ci
@@ -26,7 +26,9 @@ npm run dev
 
 Open **http://localhost:5173** and choose **Explore the local demo**. Demo people and schedules are synthetic; changes stay in this browser and never reach Supabase. Clear this site's browser storage to reset it.
 
-PowerShell on Windows works. For WSL, install Node inside WSL instead of mixing Windows npm with Linux dependencies.
+PowerShell on Windows works. For WSL, install Node inside WSL instead of mixing Windows npm with Linux dependencies. If you use nvm, run `nvm install` and `nvm use` from the repository root before `npm ci`. Check `command -v node` and `command -v npm`: both should point inside WSL, rather than under `/mnt/c/`. An npm error log under `C:\Users\...` indicates Windows npm is running.
+
+If `npm ci` reports missing or invalid `@gophersync/*` workspace entries, first check that Node and npm belong to the same environment. After switching from Windows npm to WSL Node (or the reverse), run `npm ci` again to recreate dependencies for that environment.
 
 For real accounts, copy `.env.example` to `apps/web/.env.local`, replace the placeholders, and restart Vite:
 
@@ -101,7 +103,7 @@ On Linux with missing browser libraries: `npx playwright install --with-deps chr
 
 Follow **[docs/setup.md](docs/setup.md)** for complete Windows/local/cloud instructions.
 
-1. Create a Supabase project. Run `npx supabase login`, `npx supabase link --project-ref YOUR_REF`, then `npx supabase db push`. The migration also creates the first-login profile trigger and all authorization RPCs.
+1. Create a Supabase project. Run `npx supabase login`, `npx supabase link --project-ref YOUR_REF`, then `npx supabase db push --remote`. The `--remote` flag selects the linked hosted project; omitting it targets the local Docker stack. The migration also creates the first-login profile trigger and all authorization RPCs.
 2. Create a Google OAuth **web** client. Set its redirect URI to the callback shown by Supabase (normally `https://YOUR_REF.supabase.co/auth/v1/callback`). Put the Google client ID/secret in Supabase's Google provider configuration only.
 3. In Supabase, allow `http://localhost:5173/auth/callback` and your production web `/auth/callback`. Request sign-in scopes only; Google Calendar access is unnecessary.
 4. Set the two `VITE_SUPABASE_*` variables locally and in Vercel. Import this GitHub repo into Vercel with root `apps/web`, access to shared files outside that root, web build `npm run build`, and output `dist`. Vercel's GitHub integration handles deployments; no custom deployment pipeline is needed.

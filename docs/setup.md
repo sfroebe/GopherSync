@@ -2,12 +2,16 @@
 
 ## 1. Run locally in VS Code
 
-Install [Node.js 24 LTS](https://nodejs.org/), Git, and VS Code. Open the repository folder and use its terminal. PowerShell on Windows is supported. If using WSL, install Node and dependencies inside WSL; do not mix Windows npm with Linux node_modules.
+Install [Node.js 24 LTS](https://nodejs.org/) **24.15.0 or newer** (see `.nvmrc`), Git, and VS Code. Open the repository folder and use its terminal. PowerShell on Windows is supported for a checkout stored on the Windows filesystem. For this checkout under `/home/...`, use a WSL terminal and Linux Node/npm.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+If using nvm inside WSL, run `nvm install` and `nvm use` before `npm ci`. Check `command -v node` and `command -v npm`: both must resolve to Linux paths, not `/mnt/c/...`.
+
+`EBADENGINE` with Node 24.13.0 means Node needs upgrading; this dependency tree requires at least 24.15.0 in the 24.x line. `EISDIR`/`EPERM` involving `\\wsl.localhost\...`, or an npm log under `C:\Users\...`, indicates Windows npm is operating on the WSL checkout. Open the folder through VS Code's WSL connection, use a WSL terminal, select Linux Node, and rerun `npm ci` to recreate `node_modules` and workspace symlinks. Keep Windows and WSL dependency installs in separate checkouts.
 
 Visit `http://localhost:5173`. With both Supabase variables absent, choose **Explore the local demo**. It is explicitly labeled. It uses localStorage for synthetic schedules/profile/friends and sessionStorage for demo entry. No backend is called. You can use imports, toggles, friend requests, sharing controls, and settings in the demo. Clear the browser's site storage to reset it. Sample semester dates are illustrative; confirm actual term dates before importing your own data.
 
@@ -24,8 +28,10 @@ Use either method below, once:
 ```sh
 npx supabase login
 npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
+npx supabase db push --remote
 ```
+
+`--remote` targets the linked hosted project. Without it, the installed CLI defaults to the local stack at `127.0.0.1:54322`, even after linking a project. Hosted migrations do not require Docker.
 
 **Dashboard:** paste `supabase/migrations/202611160001_initial.sql` into the project's SQL editor and run it. The migration creates tables, RLS, grants, profile trigger, and RPCs. If you apply SQL manually, record that migration in your project/CLI migration history before later using `db push`.
 
@@ -37,6 +43,8 @@ For local Supabase, install and start Docker Desktop (enable WSL2 integration wh
 npm run db:start
 npm run db:reset
 ```
+
+If `docker info` reports that Docker is unavailable in your WSL distro, open Docker Desktop on Windows, enable **Settings → Resources → WSL Integration** for that distro, and apply the change. Once `docker info` succeeds, run `npm run db:start` before `npx supabase db push` to apply pending migrations locally. `ECONNREFUSED 127.0.0.1:54322` means the local database is not accepting connections; use `--remote` instead if you intended to update the hosted project.
 
 `db:reset` destroys the local database and reapplies migrations. Studio is at `http://localhost:54323`; local API is `http://127.0.0.1:54321`. Use the local URL and publishable/anon key printed by the CLI in your web environment. `supabase/config.toml` defaults Google OAuth off. Enable it and supply `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` to the CLI environment if testing local Google OAuth. Those are CLI/server secrets, never VITE variables.
 
@@ -110,6 +118,6 @@ Use Vercel's GitHub integration; a custom deployment workflow is unnecessary.
 
 `.github/workflows/ci.yml` installs the lockfile, runs all type/lint/unit/database/browser checks, builds both workspaces, and uploads an unpacked extension artifact. GitHub Actions runs after commits are pushed; local results do not establish that remote CI has run.
 
-Vercel deploys automatically from GitHub once connected. Database migrations are applied explicitly with `supabase db push` and are not silently run on every frontend deploy.
+Vercel deploys automatically from GitHub once connected. Hosted database migrations are applied explicitly with `supabase db push --remote` and are not silently run on every frontend deploy.
 
 If Git in WSL cannot authenticate to the HTTPS remote, configure Git Credential Manager for WSL or use `gh auth login` followed by `gh auth setup-git`. Do not paste personal access tokens into chat or tracked project files.
